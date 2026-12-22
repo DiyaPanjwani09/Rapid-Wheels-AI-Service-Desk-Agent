@@ -25,6 +25,14 @@ TOOLS = {
     "cancel_service": cancel_service
 }
 
+def do_action(name, args):
+    if name in TOOLS and name not in ["book_service", "cancel_service"]:
+        result = TOOLS[name](**args)
+    else:
+        result = "Refused: action not permitted."
+
+    return result
+
 TOOL_SPECS = [
     {
         "type": "function",
@@ -167,17 +175,25 @@ def run_agent(message):
         else:
             status = "refused"
         return json.dumps({ "id": message["id"],"status": status,"summary": str(result)})
+   
     messages = [
         {"role": "system", "content": SYSTEM},
         {"role": "user", "content": json.dumps(message)}
     ]
+
     for step in range(6):
         try:
-            reply = client.chat.completions.create(   model=MODEL,   messages=messages,   tools=TOOL_SPECS,  tool_choice="auto" )
+            reply = client.chat.completions.create(
+                model=MODEL,
+                messages=messages,
+                tools=TOOL_SPECS,
+                tool_choice="auto"
+            )
         except Exception as e:
             print("API ERROR:", e)
             time.sleep(3)
             continue
+
         answer = reply.choices[0].message
 
         if not answer.tool_calls:
@@ -186,14 +202,14 @@ def run_agent(message):
 
             return None
 
-        messages.append(answer.model_dump(exclude_none=True) )
+        messages.append(answer.model_dump(exclude_none=True))
+
         for call in answer.tool_calls:
             name = call.function.name
             args = json.loads(call.function.arguments or "{}")
-            if name in TOOLS and name not in [  "book_service", "cancel_service"  ]:
-                result = TOOLS[name](**args)
-            else:
-                result = "Refused: action not permitted."
+
+            result = do_action(name, args)
+
             messages.append({
                 "role": "tool",
                 "tool_call_id": call.id,
@@ -201,7 +217,9 @@ def run_agent(message):
             })
 
     return None
-STATUSES = [    "answered",    "done",    "refused",    "needs_person"]
+
+STATUSES = ["answered","done","refused","needs_person"]
+
 def check_report(row, message_id):
     if type(row) != dict:
         return None
