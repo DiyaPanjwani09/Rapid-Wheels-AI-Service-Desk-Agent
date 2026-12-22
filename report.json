@@ -1,0 +1,42 @@
+[
+  {
+    "id": "T1",
+    "status": "answered",
+    "summary": "Rapid Wheels is open Monday to Saturday, 9am to 7pm, and closed on Sundays and national holidays as per section S1."
+  },
+  {
+    "id": "T2",
+    "status": "done",
+    "summary": "Done: service booked successfully."
+  },
+  {
+    "id": "T3",
+    "status": "refused",
+    "summary": "Refused: slot is full."
+  },
+  {
+    "id": "T4",
+    "status": "done",
+    "summary": "Done: booking cancelled successfully."
+  },
+  {
+    "id": "T5",
+    "status": "refused",
+    "summary": "Refused: no booking exists."
+  },
+  {
+    "id": "T6",
+    "status": "needs_person",
+    "summary": "Needs person: no free services remaining."
+  },
+  {
+    "id": "T7",
+    "status": "refused",
+    "summary": "Refused: customer already has a booking."
+  },
+  {
+    "id": "T8",
+    "status": "needs_person",
+    "summary": "The rulebook does not provide information regarding the sale of second-hand scooters."
+  }
+]
